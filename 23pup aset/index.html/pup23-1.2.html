@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Pesan Rahasia — Buka Kalau Berani</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#07060e;--ink2:#0f0e1a;--muted:#26243a;--border:#32304a;
+  --text-ghost:#4a4860;--text-muted:#7a7898;--text-pale:#b0aec8;
+  --gold:#c9a96e;--gold-light:#e8c98a;--rose:#d4607a;--ivory:#fff9f2;--warm-bg:#fdf8f2;
+  /* Telegram palette */
+  --tg-bg:#17212b;--tg-header:#232e3c;--tg-border:#2b3a4a;
+  --tg-them:#202d3c;--tg-me:#2b5278;--tg-text:#c9d4e0;--tg-accent:#5b9bd5;
+}
+html,body{width:100%;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{background:var(--ink);color:var(--text-muted);font-family:'DM Mono',monospace;touch-action:manipulation;cursor:none;user-select:none;-webkit-user-select:none}
+.grain{position:fixed;inset:0;z-index:1000;pointer-events:none;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");background-size:180px}
+.vignette{position:fixed;inset:0;z-index:999;pointer-events:none;background:radial-gradient(ellipse 80% 80% at 50% 50%,transparent 30%,rgba(7,6,14,.78) 100%);transition:opacity 2s ease}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;transition:opacity 2s}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d,3s) ease-in-out infinite;animation-delay:var(--delay,0s)}
+@keyframes twinkle{0%,100%{opacity:.05}50%{opacity:.5}}
+#particles{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.particle{position:absolute;border-radius:50%;animation:drift var(--pd,8s) ease-in-out infinite alternate;animation-delay:var(--pdelay,0s)}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(var(--dx,20px),var(--dy,-30px))}}
+
+/* ══ SCENES ══ */
+.scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;opacity:0;pointer-events:none;transition:opacity 1.2s cubic-bezier(.4,0,.2,1);z-index:10}
+.scene.active{opacity:1;pointer-events:all}
+
+/* ── S1 ── */
+#s1{background:transparent}
+.s1-tag{font-size:9px;letter-spacing:.55em;color:var(--text-ghost);text-transform:uppercase;margin-bottom:28px;opacity:0;animation:riseIn 1s .5s both}
+.s1-headline{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,13vw,88px);font-style:italic;font-weight:300;color:#e8e6f0;line-height:1.05;text-align:center;opacity:0;animation:riseIn 1.2s .9s both}
+.s1-headline em{display:block;font-weight:600;color:var(--text-muted);font-size:.62em}
+.s1-sub{font-size:11px;letter-spacing:.18em;color:var(--text-ghost);margin-top:20px;text-align:center;line-height:2.1;opacity:0;animation:riseIn 1s 1.6s both}
+.s1-line{width:1px;height:48px;background:linear-gradient(to bottom,transparent,var(--border),transparent);margin:28px auto;opacity:0;animation:riseIn .8s 2s both}
+.btn-open{padding:16px 48px;background:transparent;border:1px solid var(--border);color:var(--text-pale);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.4em;text-transform:uppercase;cursor:pointer;position:relative;overflow:hidden;transition:color .4s,border-color .4s;opacity:0;animation:riseIn 1s 2.4s both;-webkit-tap-highlight-color:transparent}
+.btn-open::after{content:'';position:absolute;inset:0;background:var(--border);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.btn-open:active::after,.btn-open:hover::after{transform:scaleX(1)}
+.btn-open span{position:relative;z-index:1}
+.btn-open:active,.btn-open:hover{color:#fff;border-color:var(--muted)}
+
+/* ════════════════════════════════════════════════
+   ── S2  TELEGRAM STYLE CHAT ──
+════════════════════════════════════════════════ */
+#s2{
+  background:var(--tg-bg);
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  padding:0;
+  overflow:hidden;
+}
+
+/* Header */
+.tg-header{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 16px;
+  background:var(--tg-header);
+  border-bottom:1px solid var(--tg-border);
+  flex-shrink:0;z-index:10;
+  /* Safe area top for notch phones */
+  padding-top:max(10px, env(safe-area-inset-top));
+}
+.tg-avatar{
+  width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--rose),var(--gold));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:19px;font-style:italic;
+  color:#fff;font-weight:600;
+  overflow:hidden;
+}
+.tg-avatar img{
+  width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;
+}
+.tg-info{flex:1;min-width:0;}
+.tg-name{font-family:'DM Mono',monospace;font-size:14px;color:#e8e6f0;font-weight:500;letter-spacing:.02em}
+.tg-status{
+  font-size:11px;color:var(--tg-accent);letter-spacing:.02em;margin-top:1px;
+  transition:opacity .3s;min-height:16px;
+}
+.tg-signal{font-size:18px;color:var(--tg-accent);opacity:.5}
+
+/* Messages container */
+.tg-messages{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  padding:12px 12px 8px;
+  display:flex;flex-direction:column;gap:3px;
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:smooth;
+}
+.tg-messages::-webkit-scrollbar{width:3px}
+.tg-messages::-webkit-scrollbar-track{background:transparent}
+.tg-messages::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:3px}
+
+/* Date separator */
+.tg-date-sep{
+  text-align:center;font-size:10px;color:#456;
+  letter-spacing:.12em;margin:8px auto;padding:4px 12px;
+  background:rgba(0,0,0,.25);border-radius:12px;
+  font-family:'DM Mono',monospace;align-self:center;
+}
+
+/* Bubble base */
+.tg-bubble{
+  max-width:78%;padding:8px 12px 6px;
+  font-size:13.5px;line-height:1.55;letter-spacing:.01em;
+  opacity:0;transform:translateY(6px) scale(.97);
+  animation:tgBubbleIn .22s cubic-bezier(.4,0,.2,1) forwards;
+  word-break:break-word;position:relative;
+  border-radius:14px;
+}
+@keyframes tgBubbleIn{to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Them bubbles (left, received) */
+.tg-bubble.them{
+  background:var(--tg-them);color:var(--tg-text);
+  align-self:flex-start;border-bottom-left-radius:4px;
+  margin-right:auto;margin-bottom:2px;
+}
+.tg-bubble.them::before{
+  content:'';position:absolute;bottom:0;left:-5px;
+  border-width:0 0 7px 6px;border-style:solid;
+  border-color:transparent transparent var(--tg-them) transparent;
+}
+
+/* Me bubbles (right, sent) */
+.tg-bubble.me{
+  background:var(--tg-me);color:#e8eef5;
+  align-self:flex-end;border-bottom-right-radius:4px;
+  margin-left:auto;margin-bottom:2px;
+}
+.tg-bubble.me::after{
+  content:'';position:absolute;bottom:0;right:-5px;
+  border-width:0 6px 7px 0;border-style:solid;
+  border-color:transparent var(--tg-me) transparent transparent;
+}
+
+/* Bubble meta (time + ticks) */
+.tg-meta{
+  display:flex;align-items:center;justify-content:flex-end;
+  gap:3px;margin-top:3px;
+}
+.tg-time{font-size:10px;color:rgba(255,255,255,.32);font-family:'DM Mono',monospace}
+.tg-bubble.me .tg-time{color:rgba(255,255,255,.48)}
+.tg-ticks{font-size:11px;color:var(--tg-accent);line-height:1}
+
+/* Typing indicator bubble */
+.tg-typing{
+  background:var(--tg-them);
+  align-self:flex-start;border-radius:14px;border-bottom-left-radius:4px;
+  padding:11px 14px;display:flex;gap:5px;align-items:center;
+  position:relative;
+  opacity:0;transform:translateY(6px) scale(.97);
+  animation:tgBubbleIn .22s cubic-bezier(.4,0,.2,1) forwards;
+}
+.tg-typing::before{
+  content:'';position:absolute;bottom:0;left:-5px;
+  border-width:0 0 7px 6px;border-style:solid;
+  border-color:transparent transparent var(--tg-them) transparent;
+}
+.tg-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:#7a8fa6;
+  animation:tgDotBounce 1.1s ease-in-out infinite;
+}
+.tg-dot:nth-child(2){animation-delay:.18s}
+.tg-dot:nth-child(3){animation-delay:.36s}
+@keyframes tgDotBounce{
+  0%,60%,100%{transform:translateY(0);opacity:.35}
+  30%{transform:translateY(-5px);opacity:1}
+}
+
+/* Input bar */
+.tg-input-bar{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;
+  background:var(--tg-header);
+  border-top:1px solid var(--tg-border);
+  flex-shrink:0;
+  /* Safe area bottom for iPhone home bar */
+  padding-bottom:max(8px, env(safe-area-inset-bottom));
+}
+.tg-input-wrap{
+  flex:1;background:var(--tg-bg);border-radius:22px;
+  padding:9px 16px;border:1px solid var(--tg-border);
+  position:relative;
+  transition:border-color .2s;
+}
+.tg-input-wrap:focus-within{border-color:rgba(91,155,213,.4)}
+.tg-input{
+  width:100%;background:transparent;border:none;outline:none;
+  color:var(--tg-text);font-family:'DM Mono',monospace;
+  font-size:13px;letter-spacing:.01em;caret-color:var(--tg-accent);
+  resize:none;
+}
+.tg-input::placeholder{color:#3a5065}
+.tg-input[readonly]{cursor:default}
+
+/* Send button */
+.tg-send-btn{
+  width:44px;height:44px;border-radius:50%;flex-shrink:0;
+  background:var(--tg-me);border:none;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .2s,transform .1s,opacity .2s;
+  -webkit-tap-highlight-color:transparent;color:#fff;
+}
+.tg-send-btn:active{background:#3a6898;transform:scale(.9)}
+.tg-send-btn.off{background:#2a3a4a;pointer-events:none;opacity:.45}
+.tg-send-btn svg{width:20px;height:20px;fill:currentColor;margin-left:2px}
+
+/* Wrong-answer shake */
+@keyframes tgShake{
+  0%,100%{transform:translateX(0)}
+  20%,60%{transform:translateX(-4px)}
+  40%,80%{transform:translateX(4px)}
+}
+.tg-shake{animation:tgShake .4s ease}
+
+/* ── S3 ── */
+#s3{background:var(--ink)}
+.load-wrap{text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+.load-tag{font-size:9px;letter-spacing:.5em;color:var(--text-ghost);text-transform:uppercase}
+.load-bar{width:220px;height:1px;background:var(--muted);position:relative;overflow:hidden}
+.load-fill{position:absolute;top:0;left:0;height:100%;width:0;background:linear-gradient(90deg,var(--gold-light),var(--gold));transition:width .08s linear;box-shadow:0 0 8px var(--gold)}
+.load-msg{font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;color:var(--text-muted);height:28px;transition:opacity .4s;letter-spacing:.04em}
+.load-pct{font-size:10px;letter-spacing:.3em;color:var(--text-ghost)}
+
+/* ── S4 wrapper ── */
+#s4{background:var(--warm-bg);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;flex-direction:column;align-items:center;justify-content:flex-start;padding:0;pointer-events:none}
+#s4.active{pointer-events:all}
+.s4-inner{width:100%;max-width:560px;padding:60px 28px 80px;display:flex;flex-direction:column;align-items:center;text-align:center}
+
+/* ── S4 elements ── */
+.bday-pre{font-size:9px;letter-spacing:.55em;color:var(--rose);text-transform:uppercase;margin-bottom:16px;opacity:0;animation:riseIn 1s .2s both}
+.bday-year{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.35em;color:var(--gold);margin-bottom:32px;opacity:0;animation:riseIn .8s .5s both}
+.bday-title{font-family:'Cormorant Garamond',serif;font-size:clamp(48px,13vw,96px);font-weight:300;font-style:italic;color:#2a1c1c;line-height:.95;opacity:0;animation:riseIn 1.2s .4s both}
+.bday-name{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,8vw,58px);font-weight:600;font-style:italic;color:var(--rose);display:block;margin-top:4px;opacity:0;animation:riseIn 1.2s .8s both}
+.ornament{margin:32px 0;display:flex;align-items:center;gap:12px;opacity:0;animation:riseIn .8s 1.2s both}
+.ornament-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.ornament-sym{font-size:18px;color:var(--gold)}
+.plot-reveal{font-family:'Cormorant Garamond',serif;font-size:clamp(14px,3.5vw,17px);font-style:italic;line-height:2;color:#7a5555;letter-spacing:.03em;margin-bottom:28px;opacity:0;animation:riseIn 1s 1.5s both}
+.plot-reveal strong{color:var(--rose);font-style:normal;font-weight:700}
+.thin-line{width:40px;height:1px;background:var(--gold);margin:0 auto 36px;opacity:0;animation:scaleIn .8s 1.8s both}
+
+/* ─── SLIDESHOW ─── */
+.photo-section-header{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:16px;opacity:0}
+.photo-section-header .ph-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(212,96,122,.3),transparent)}
+.photo-section-header .ph-label{font-size:8px;letter-spacing:.5em;color:#cc9999;text-transform:uppercase;white-space:nowrap}
+.slideshow-section{width:100%;margin-bottom:40px;opacity:0;animation:riseIn 1s 2.0s both}
+.slideshow-frame{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;background:#1a1010;border:1px solid #f0e0e0}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .9s cubic-bezier(.4,0,.2,1)}
+.slide.active{opacity:1}
+.slide img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.slide-overlay{position:absolute;bottom:0;left:0;right:0;padding:32px 20px 16px;background:linear-gradient(to top,rgba(10,5,5,.65),transparent)}
+.slide-caption-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(255,255,255,.88);letter-spacing:.04em;text-align:center;line-height:1.5}
+.slide-prev,.slide-next{position:absolute;top:0;bottom:0;width:40%;z-index:5;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.slide-prev{left:0}.slide-next{right:0}
+.slide-dots{display:flex;justify-content:center;gap:6px;margin-top:12px}
+.sdot{width:5px;height:5px;border-radius:50%;background:rgba(212,96,122,.3);transition:all .35s cubic-bezier(.4,0,.2,1);cursor:pointer}
+.sdot.on{background:var(--rose);width:18px;border-radius:3px}
+.slide-counter{position:absolute;top:12px;right:14px;z-index:4;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;color:rgba(255,255,255,.55);background:rgba(0,0,0,.28);backdrop-filter:blur(4px);padding:4px 8px;border-radius:2px}
+
+/* ─── TIMER SECTIONS ─── */
+.timer-section{width:100%;margin:0 auto 36px;opacity:0;animation:riseIn 1s 2.6s both}
+.timer-label{font-size:8px;letter-spacing:.55em;color:var(--rose);text-transform:uppercase;margin-bottom:18px}
+.timer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(212,96,122,.12);border:1px solid rgba(212,96,122,.15)}
+.timer-grid-2{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(212,96,122,.12);border:1px solid rgba(212,96,122,.15);border-top:none}
+.timer-cell{background:var(--ivory);padding:16px 8px;text-align:center}
+.timer-num{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,7vw,42px);font-weight:600;color:#2a1c1c;line-height:1}
+.timer-unit{font-size:8px;letter-spacing:.3em;color:#aa8888;text-transform:uppercase;margin-top:4px}
+.love-section{width:100%;margin:0 auto 40px;opacity:0;animation:riseIn 1s 3.0s both}
+.love-label{font-size:8px;letter-spacing:.55em;color:var(--gold);text-transform:uppercase;margin-bottom:18px}
+.love-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(201,169,110,.15);border:1px solid rgba(201,169,110,.2)}
+.love-cell{background:var(--ivory);padding:14px 6px;text-align:center}
+.love-num{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,5.5vw,34px);font-weight:600;color:#3a2a1c;line-height:1}
+.love-unit{font-size:7px;letter-spacing:.3em;color:#aa9977;text-transform:uppercase;margin-top:4px}
+
+/* ─── POLAROID COLLAGE ─── */
+.collage-section{width:100%;margin-bottom:44px;opacity:0;animation:riseIn 1s 3.4s both}
+.collage-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:6px 2px}
+.collage-item{background:white;padding:7px 7px 28px;box-shadow:0 6px 24px rgba(0,0,0,.13),0 1px 4px rgba(0,0,0,.06);transform:rotate(var(--rot,0deg)) translateY(var(--ty,0px));transition:transform .35s cubic-bezier(.175,.885,.32,1.275),box-shadow .35s;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
+.collage-item:nth-child(1){--rot:-2deg;--ty:0px}.collage-item:nth-child(2){--rot:1.8deg;--ty:10px}
+.collage-item:nth-child(3){--rot:1.4deg;--ty:-6px}.collage-item:nth-child(4){--rot:-1.6deg;--ty:4px}
+.collage-item:active{transform:rotate(0deg) translateY(0) scale(.97) !important;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.collage-img-wrap{width:100%;aspect-ratio:1/1;overflow:hidden}
+.collage-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.collage-item:active .collage-img-wrap img{transform:scale(1.04)}
+.collage-cap{font-family:'DM Mono',monospace;font-size:8.5px;color:#bb9999;letter-spacing:.08em;text-align:center;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ─── LETTER ─── */
+.letter-wrap{width:100%;background:white;border:1px solid #f0e0e0;padding:32px 28px;position:relative;text-align:left;margin-bottom:36px;box-shadow:0 2px 40px rgba(212,96,122,.06);opacity:0;animation:riseIn 1.2s 3.8s both}
+.letter-wrap::before{content:'♡';position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:22px;color:var(--rose);background:white;padding:0 10px}
+.letter-from{font-size:8px;letter-spacing:.4em;color:#ddaaaa;text-transform:uppercase;margin-bottom:20px;border-bottom:1px solid #f5e0e0;padding-bottom:12px}
+.letter-body{font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;line-height:1.95;color:#4a2a2a}
+.letter-body p{margin-bottom:16px}.letter-body p:last-child{margin-bottom:0}
+.letter-sig{margin-top:24px;padding-top:16px;border-top:1px solid #f5e0e0;font-family:'Cormorant Garamond',serif;font-size:14px;font-style:italic;color:#aa7777;text-align:right}
+
+/* ─── GIFT BOX ─── */
+.gift-tap{margin:8px 0 32px;opacity:0;animation:riseIn 1s 4.6s both;text-align:center}
+.gift-hint{font-size:9px;letter-spacing:.4em;color:#ccaaaa;text-transform:uppercase;margin-bottom:18px}
+.gift-box{width:120px;height:120px;position:relative;cursor:pointer;margin:0 auto;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.gift-box:active{transform:scale(.95)}
+.gift-body-el{position:absolute;bottom:0;left:0;right:0;height:80px;background:linear-gradient(135deg,var(--rose),#e88080);border-radius:3px;box-shadow:0 12px 40px rgba(212,96,122,.3)}
+.gift-lid-el{position:absolute;bottom:70px;left:-6px;right:-6px;height:22px;background:linear-gradient(135deg,#e88080,var(--gold));border-radius:2px;transition:transform .5s cubic-bezier(.175,.885,.32,1.275),opacity .4s;transform-origin:center bottom}
+.gift-rib-v{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:12px;height:102px;background:linear-gradient(135deg,var(--gold),var(--gold-light));z-index:2}
+.gift-rib-h{position:absolute;bottom:70px;left:-6px;right:-6px;height:12px;background:linear-gradient(135deg,var(--gold),var(--gold-light));z-index:2}
+.gift-bow-el{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:1px;transition:transform .5s,opacity .4s}
+.bow-l,.bow-r{width:20px;height:15px;background:linear-gradient(135deg,var(--gold),#ffb347);border-radius:50% 0 50% 0}.bow-r{border-radius:0 50% 0 50%}
+.gift-box.opened .gift-lid-el{transform:rotate(-25deg) translateY(-40px);opacity:0}
+.gift-box.opened .gift-bow-el{transform:translateX(-50%) translateY(-40px);opacity:0}
+.secret-msg{display:none;width:100%;background:linear-gradient(135deg,#fff5f7,#fff0f5);border:1px solid rgba(212,96,122,.2);padding:28px 24px;text-align:center;margin-bottom:24px;opacity:0;transition:opacity .8s;position:relative;overflow:hidden}
+.secret-msg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(212,96,122,.08),transparent 70%)}
+.secret-msg.visible{display:block}.secret-msg.shown{opacity:1}
+.secret-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;font-weight:600;color:var(--rose);margin-bottom:12px}
+.secret-text{font-family:'Cormorant Garamond',serif;font-size:16px;font-style:italic;line-height:1.85;color:#5a3a3a}
+.closing{font-family:'Cormorant Garamond',serif;font-size:14px;font-style:italic;color:#aa8888;line-height:2;margin-top:20px;opacity:0;animation:riseIn 1s 5.2s both}
+.closing strong{color:var(--rose)}
+
+/* ─── LIGHTBOX ─── */
+#lightbox{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s;-webkit-tap-highlight-color:transparent}
+#lightbox.open{opacity:1;pointer-events:all}
+#lightbox img{max-width:100vw;max-height:96vh;object-fit:contain;display:block;transition:transform .3s cubic-bezier(.175,.885,.32,1.275);transform:scale(.95)}
+#lightbox.open img{transform:scale(1)}
+.lb-caption{position:absolute;bottom:0;left:0;right:0;padding:20px;text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(255,255,255,.7);background:linear-gradient(to top,rgba(0,0,0,.5),transparent)}
+.lb-close{position:absolute;top:16px;right:16px;font-size:22px;color:rgba(255,255,255,.5);cursor:pointer;background:none;border:none;font-family:'DM Mono',monospace;letter-spacing:0;padding:6px 10px;-webkit-tap-highlight-color:transparent}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);font-size:24px;color:rgba(255,255,255,.4);cursor:pointer;background:none;border:none;padding:12px 16px;-webkit-tap-highlight-color:transparent;transition:color .2s}
+.lb-nav:active{color:rgba(255,255,255,.9)}
+.lb-prev{left:0}.lb-next{right:0}
+
+/* ── confetti & hearts ── */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:998;overflow:hidden;display:none}
+.cf{position:absolute;animation:cfFall linear forwards;opacity:0}
+@keyframes cfFall{0%{opacity:1;transform:translateY(-10px) rotate(0)}100%{opacity:0;transform:translateY(100vh) rotate(720deg)}}
+#hearts{position:fixed;inset:0;pointer-events:none;z-index:997;overflow:hidden;display:none}
+.hf{position:absolute;animation:hFloat ease-in forwards;opacity:0}
+@keyframes hFloat{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-260px) scale(.2)}}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes scaleIn{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="vignette" id="vignette"></div>
+<div id="stars"></div>
+<div id="particles"></div>
+<div id="confetti"></div>
+<div id="hearts"></div>
+<audio id="bgm1Audio" loop></audio>
+<audio id="bgm2Audio" loop></audio>
+<audio id="vn1Audio"></audio>
+<audio id="vn2Audio"></audio>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="closeLightbox()">
+  <button class="lb-close" onclick="closeLightbox()">✕</button>
+  <button class="lb-nav lb-prev" onclick="lbNav(-1,event)">‹</button>
+  <button class="lb-nav lb-next" onclick="lbNav(1,event)">›</button>
+  <img id="lbImg" src="" alt="">
+  <div class="lb-caption" id="lbCap"></div>
+</div>
+
+<!-- SCENE 1 -->
+<div class="scene active" id="s1">
+  <p class="s1-tag"        id="el-s1tag"></p>
+  <h1 class="s1-headline"  id="el-s1head"></h1>
+  <p class="s1-sub"        id="el-s1sub"></p>
+  <div class="s1-line"></div>
+  <button class="btn-open" id="btnOpen" onclick="goTo(2)">
+    <span id="el-s1btn"></span>
+  </button>
+</div>
+
+<!-- SCENE 2 — TELEGRAM CHAT -->
+<div class="scene" id="s2">
+  <div class="tg-header">
+    <div class="tg-avatar" id="tgAvatar">B</div>
+    <div class="tg-info">
+      <div class="tg-name"   id="tgName">Bey</div>
+      <div class="tg-status" id="tgStatus">online</div>
+    </div>
+    <div class="tg-signal">●</div>
+  </div>
+  <div class="tg-messages" id="tgMessages">
+    <div class="tg-date-sep" id="tgDateSep">Hari ini</div>
+  </div>
+  <div class="tg-input-bar">
+    <div class="tg-input-wrap">
+      <input type="text" id="tgInput" class="tg-input" placeholder="Pesan..." readonly autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <button class="tg-send-btn off" id="tgSendBtn" aria-label="Kirim">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- SCENE 3 — LOADING GIFT -->
+<div class="scene" id="s3">
+  <div class="load-wrap">
+    <p class="load-tag" id="el-s3tag">Menyiapkan hadiah</p>
+    <div class="load-bar"><div class="load-fill" id="lf"></div></div>
+    <p class="load-msg" id="lm"></p>
+    <p class="load-pct" id="lp">0%</p>
+  </div>
+</div>
+
+<!-- SCENE 4 -->
+<div class="scene" id="s4">
+  <div class="s4-inner">
+    <p class="bday-pre"     id="el-pre"></p>
+    <h1 class="bday-title"  id="el-bdaytitle1"></h1>
+    <h1 class="bday-title"  id="el-bdaytitle2"></h1>
+    <span class="bday-name" id="el-fullname"></span>
+    <p class="bday-year"    id="el-bdayyear"></p>
+
+    <div class="ornament">
+      <div class="ornament-line"></div><div class="ornament-sym">✦</div><div class="ornament-line"></div>
+    </div>
+
+    <p class="plot-reveal"  id="el-plotreveal"></p>
+    <div class="thin-line"></div>
+
+    <!-- SLIDESHOW -->
+    <div class="slideshow-section">
+      <div class="photo-section-header" style="animation:riseIn 1s 1.9s both">
+        <div class="ph-line"></div>
+        <span class="ph-label" id="el-slideshow-label"></span>
+        <div class="ph-line"></div>
+      </div>
+      <div class="slideshow-frame" id="slideshowFrame">
+        <div class="slide-prev" id="slidePrev"></div>
+        <div class="slide-next" id="slideNext"></div>
+        <div class="slide-counter" id="slideCounter">1 / 1</div>
+      </div>
+      <div class="slide-dots" id="slideDots"></div>
+    </div>
+
+    <!-- Age Timer -->
+    <div class="timer-section">
+      <p class="timer-label" id="el-agelabel"></p>
+      <div class="timer-grid">
+        <div class="timer-cell"><div class="timer-num" id="t-year">--</div><div class="timer-unit">Tahun</div></div>
+        <div class="timer-cell"><div class="timer-num" id="t-mon">--</div><div class="timer-unit">Bulan</div></div>
+        <div class="timer-cell"><div class="timer-num" id="t-day">--</div><div class="timer-unit">Hari</div></div>
+      </div>
+      <div class="timer-grid-2">
+        <div class="timer-cell"><div class="timer-num" id="t-hr">--</div><div class="timer-unit">Jam</div></div>
+        <div class="timer-cell"><div class="timer-num" id="t-min">--</div><div class="timer-unit">Menit</div></div>
+        <div class="timer-cell"><div class="timer-num" id="t-sec">--</div><div class="timer-unit">Detik</div></div>
+      </div>
+    </div>
+
+    <!-- Love Timer -->
+    <div class="love-section">
+      <p class="love-label" id="el-lovelabel"></p>
+      <div class="love-grid">
+        <div class="love-cell"><div class="love-num" id="l-yr">--</div><div class="love-unit">Tahun</div></div>
+        <div class="love-cell"><div class="love-num" id="l-mo">--</div><div class="love-unit">Bulan</div></div>
+        <div class="love-cell"><div class="love-num" id="l-dy">--</div><div class="love-unit">Hari</div></div>
+        <div class="love-cell"><div class="love-num" id="l-sc">--</div><div class="love-unit">Detik</div></div>
+      </div>
+    </div>
+
+    <!-- COLLAGE GRID -->
+    <div class="collage-section">
+      <div class="photo-section-header" style="animation:riseIn 1s 3.3s both">
+        <div class="ph-line"></div>
+        <span class="ph-label" id="el-collage-label"></span>
+        <div class="ph-line"></div>
+      </div>
+      <div class="collage-grid" id="collageGrid"></div>
+    </div>
+
+    <!-- Letter -->
+    <div class="letter-wrap">
+      <div class="letter-from" id="el-letterfrom"></div>
+      <div class="letter-body"  id="el-letterbody"></div>
+      <div class="letter-sig"   id="el-lettersig"></div>
+    </div>
+
+    <!-- Gift -->
+    <div class="gift-tap">
+      <p class="gift-hint" id="el-gifthint"></p>
+      <div class="gift-box" id="giftBox" onclick="openGift()">
+        <div class="gift-rib-v"></div><div class="gift-rib-h"></div>
+        <div class="gift-lid-el"></div><div class="gift-body-el"></div>
+        <div class="gift-bow-el"><div class="bow-l"></div><div class="bow-r"></div></div>
+      </div>
+    </div>
+
+    <div class="secret-msg" id="secretMsg">
+      <div class="secret-title" id="el-secrettitle"></div>
+      <div class="secret-text"  id="el-secretbody"></div>
+    </div>
+
+    <div class="ornament" style="opacity:0;animation:riseIn 1s 5.6s both">
+      <div class="ornament-line"></div>
+      <div class="ornament-sym" style="color:var(--rose)">♡</div>
+      <div class="ornament-line"></div>
+    </div>
+    <p class="closing"   id="el-closing"></p>
+    <p id="el-datestamp" style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.35em;color:#ccaabb;margin-top:44px;opacity:0;animation:riseIn 1s 6s both"></p>
+  </div>
+</div>
+
+<script>
+/* ╔══════════════════════════════════════════════════════════════════╗
+   ║          ✏️  ZONA KUSTOMISASI — HANYA EDIT BAGIAN INI          ║
+   ╚══════════════════════════════════════════════════════════════════╝ */
+
+const C = {
+
+  /* ─────────────────────────────────────────────────────────────────
+     🎵  BGM 1 — MUSIK PEMBUKA (kesan sedih / rindu)
+     Auto play loop mulai dari scene pertama kali dibuka.
+     Auto fade out & stop saat animasi loading (scene 3) berjalan.
+
+     Format URL yang didukung:
+       Dropbox  → ubah ?dl=0 jadi ?raw=1
+       GDrive   → https://drive.google.com/uc?export=download&id=FILE_ID
+       GitHub   → https://raw.githubusercontent.com/USER/REPO/main/lagu.mp3
+  ─────────────────────────────────────────────────────────────────── */
+  bgm1_url    : "",   // ✏️ URL musik sedih / pembuka — kosongkan jika tidak pakai
+  bgm1_volume : 0.7, // ✏️ volume: 0.0 – 1.0 (rekomendasi 0.3–0.45)
+
+  /* ─────────────────────────────────────────────────────────────────
+     🎉  BGM 2 — MUSIK SURPRISE (selamat ulang tahun)
+     Auto play loop saat scene Selamat Ulang Tahun (scene 4) terbuka.
+     BGM 1 sudah berhenti total (fade out) sebelum ini dimulai.
+  ─────────────────────────────────────────────────────────────────── */
+  bgm2_url    : "",   // ✏️ URL musik happy birthday / surprise
+  bgm2_volume : 0.5,  // ✏️ volume: 0.0 – 1.0 (rekomendasi 0.35–0.5)
+
+  /* ─────────────────────────────────────────────────────────────────
+     🎙️  VOICE NOTE 1 — Saat scene "Selamat Ulang Tahun" terbuka
+     Auto play sekali (tidak loop) begitu scene 4 muncul.
+     Otomatis berhenti ketika kotak hadiah ditekan.
+     Format file: MP3 atau OGG
+  ─────────────────────────────────────────────────────────────────── */
+  vn1_url    : "",    // ✏️ URL voice note pertama
+  vn1_volume : 0.9,   // ✏️ volume: 0.0 – 1.0 (rekomendasi 0.8–1.0)
+
+  /* ─────────────────────────────────────────────────────────────────
+     🎙️  VOICE NOTE 2 — Saat kotak hadiah ditekan
+     Auto play sekali (tidak loop) setelah kotak hadiah dibuka.
+     Dimulai tepat setelah Voice Note 1 dihentikan.
+  ─────────────────────────────────────────────────────────────────── */
+  vn2_url    : "",    // ✏️ URL voice note kedua
+  vn2_volume : 0.9,   // ✏️ volume: 0.0 – 1.0 (rekomendasi 0.8–1.0)
+
+
+  /* ─────────────────────────────────────────────────────────────────
+     👤  NAMA & PANGGILAN
+  ─────────────────────────────────────────────────────────────────── */
+  namaLengkapDia  : "Safina Eka Putri",   // ✏️ nama lengkap dia
+  panggilanDia    : "Pupup",              // ✏️ panggilan dia
+  namaLengkapKamu : "Aldinas Wagasi",     // ✏️ nama lengkap kamu
+  panggilanKamu   : "Bey",               // ✏️ panggilan kamu (tampil di header chat)
+
+  /* ─────────────────────────────────────────────────────────────────
+     🖼️  FOTO PROFIL TELEGRAM "Bey"
+     Tempel URL foto di bawah. Biarkan string kosong ("") jika ingin
+     pakai inisial huruf saja (default).
+
+     Contoh URL:
+       Dropbox  → "https://www.dropbox.com/s/xxxxx/foto.jpg?raw=1"
+       GDrive   → "https://drive.google.com/uc?export=view&id=FILE_ID"
+       GitHub   → "https://raw.githubusercontent.com/user/repo/main/foto.jpg"
+       Imgbb    → "https://i.ibb.co/xxxxx/foto.jpg"
+  ─────────────────────────────────────────────────────────────────── */
+  avatar_url : "",   // ✏️ URL foto profil "Bey" — kosongkan untuk pakai inisial
+
+
+  /* ─────────────────────────────────────────────────────────────────
+     📅  TANGGAL PENTING
+     ⚠️  Bulan mulai dari 0  →  Jan=0, Feb=1, Mar=2 ... Des=11
+  ─────────────────────────────────────────────────────────────────── */
+  tanggalLahirDia : new Date(2003, 2, 3),   // ✏️ 3 Maret 2003
+  tanggalKenal    : new Date(2023, 3, 25),  // ✏️ 25 April 2023
+
+
+  /* ─────────────────────────────────────────────────────────────────
+     🖥️  SCENE 1 — LAYAR PEMBUKA
+  ─────────────────────────────────────────────────────────────────── */
+  s1_tag    : "Pesan rahasia · Hanya untuk kamu",
+  s1_judul  : "Pup kita perlu\nbicara...",
+  s1_dari   : "— Bey",                         // ✏️
+  s1_sub    : "Ada sesuatu yang sudah lama\ningin aku katakan.",
+  s1_tombol : "Buka Pesan",
+
+
+  /* ═════════════════════════════════════════════════════════════════
+     💬  SCENE 2 — PERCAKAPAN CHAT  (Telegram Style)
+     ═════════════════════════════════════════════════════════════════
+
+     FORMAT SETIAP PESAN:
+       { dari: "them", teks: "..." }   → pesan dari dia (kiri / received)
+       { dari: "me",   teks: "..." }   → pesan kamu    (kanan / sent, premade)
+
+     CARA KERJA:
+       • Pesan "them" muncul otomatis dengan animasi mengetik (typing dots)
+       • Pesan "me" muncul sebagai teks di kotak input → viewer tap ikon Send
+       • Urutkan pesan bergantian them/me sesuai percakapan aslinya
+       • Untuk menambah dialog: tinggal tambahkan baris baru di bawah
+
+     TIPS MENAMBAH DIALOG:
+       Cukup tambahkan objek di akhir array chat ini, contoh:
+       { dari: "them", teks: "Hei, udah makan belum?" },
+       { dari: "me",   teks: "Udah bey, tadi makan siang sendiri 😔" },
+
+     CATATAN: Setelah semua chat selesai, quiz akan otomatis muncul.
+  ═════════════════════════════════════════════════════════════════ */
+  chat : [
+    // ── Blok 1 ──────────────────────────────────────────────────
+    { dari: "them", teks: "Pup... aku harus jujur sesuatu sama kamu." },
+    { dari: "me",   teks: "Apa bey? Kamu jangan bikin aku deg-degan..." },
+    // ── Blok 2 ──────────────────────────────────────────────────
+    { dari: "them", teks: "Sudah lama aku pendam ini. Aku nggak tahan lagi." },
+    { dari: "me",   teks: "Maksudnya apa bey? Kamu baik-baik aja?" },
+    // ── Blok 3 ──────────────────────────────────────────────────
+    { dari: "them", teks: "Jujur... aku capek, Pup. Capek banget." },
+    { dari: "me",   teks: "Capek kenapa bey? jangan bikin aku takut" },
+    // ── Tambahkan dialog baru di sini ↓ ─────────────────────────
+    { dari: "them", teks: "Aku kasih tau tapi kamu harus bisa jawab pertanyaan aku dulu okey?" },
+    { dari: "me",   teks: "Okey, apa pertanyaannya bey?" },
+  ],
+
+
+  /* ─────────────────────────────────────────────────────────────────
+     ❓  SCENE 2 — KUIS PENUTUP
+     Muncul otomatis setelah semua chat di atas selesai.
+
+     pertanyaan    : pesan dari "them" yang jadi pertanyaan kuis
+     jawaban       : jawaban yang benar (tidak case-sensitive)
+     balasan_benar : balasan "them" kalau jawaban benar
+     premade_akhir : pesan "me" premade setelah jawaban benar — tap send → scene 3
+     balasan_salah : array balasan random "them" kalau jawaban salah (di-shuffle)
+  ─────────────────────────────────────────────────────────────────── */
+  quiz : {
+    pertanyaan  : "Kamu masih inget ga film yang pertama kali aku ajak kamu buat nonton di bioskop?",
+    jawaban     : "sewu dino",          // ✏️ jawaban benar (tidak case-sensitive)
+    balasan_benar : "Kamu nyontek yaa? hayoo abis scrolling kan, huw",
+    premade_akhir : "Hehe soalnya aku kan emang pelupa, maaf ya bey",
+    balasan_salah : [                   // ✏️ edit / tambah pesan salah sesukamu
+      "tuhkan kamu lupa, film apa hayo?",
+      "salah, coba jawab lagi film apa?",
+      "coba inget-inget dulu, judul filmnya apa?",
+      "ojolali ndo, coba jawab lagi film apa?",
+      "masa kamu lupa sih, coba jawab lagi film apa?",
+      "gaboleh nyontek yaa, coba jawab lagi film apa?",
+    ],
+  },
+
+
+  /* ─────────────────────────────────────────────────────────────────
+     ⏳  SCENE 3 — LOADING GIFT
+  ─────────────────────────────────────────────────────────────────── */
+  s3_tag    : "Menyiapkan hadiah",
+  loadingPesan : [
+    "Membungkus rasa kangen...",
+    "Menyiapkan kejutan spesial...",
+    "Mengumpulkan semua kenangan kita...",
+    "Mengirimkan cinta dari jauh...",
+    "Hampir siap, sabar ya Pup...",
+    "Sebentar lagi... 🌙",
+  ],
+
+
+  /* ─────────────────────────────────────────────────────────────────
+     📸  SLIDESHOW FOTO (rasio 4:5 portrait, ideal 1080×1350px)
+     caption: teks di atas foto (opsional, bisa "")
+  ─────────────────────────────────────────────────────────────────── */
+  slideshow_label : "momen kita",
+
+  foto_slideshow : [
+    { url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=800&h=1000&fit=crop&auto=format", caption: "the beginning of everything" },
+    { url: "https://images.unsplash.com/photo-1516589091380-5d8e87df6999?w=800&h=1000&fit=crop&auto=format", caption: "every distance disappears with you" },
+    { url: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=800&h=1000&fit=crop&auto=format", caption: "my favourite person" },
+    { url: "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&h=1000&fit=crop&auto=format", caption: "worth every mile" },
+    { url: "https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?w=800&h=1000&fit=crop&auto=format", caption: "always, even from here" },
+  ],
+
+
+  /* ─────────────────────────────────────────────────────────────────
+     🖼️  KOLASE FOTO 2×2  (tepat 4 foto, idealnya 800×800px square)
+  ─────────────────────────────────────────────────────────────────── */
+  collage_label : "galeri kenangan",
+
+  foto_kolase : [
+    { url: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&h=600&fit=crop&auto=format", caption: "25 April 2023" },
+    { url: "https://images.unsplash.com/photo-1529666403873-d8e40f5ea0e1?w=600&h=600&fit=crop&auto=format", caption: "kenangan manis" },
+    { url: "https://images.unsplash.com/photo-1488716820095-cbe80883c496?w=600&h=600&fit=crop&auto=format", caption: "momen bahagia" },
+    { url: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&h=600&fit=crop&auto=format", caption: "saat kita bersama" },
+  ],
+
+
+  /* ─────────────────────────────────────────────────────────────────
+     🎉  SCENE 4 — REVEAL
+  ─────────────────────────────────────────────────────────────────── */
+  reveal_prelabel : "✦ SURPRISE! ✦",
+  reveal_judul1   : "Selamat",
+  reveal_judul2   : "Ulang Tahun",
+  reveal_tahun    : "✦  XXIII  ✦  3 . 3 . 2003  ✦",
+
+  reveal_plottwist :
+    `Maaf aku telat ngucapin, soalnya.. <strong>Pupup</strong>. 🫣<br>
+     <strong>Biar aku jadi yang terakhir di hidup kamu.</strong><br>
+     Ini khusus untuk ulang tahun istriku Pupup yang ke-23<br>
+     yang sering menghilang tanpa kabar —<br>
+     dan membuatku.. Capek kangen kamu terus tiap hari! <strong>Bey</strong>,`,
+
+  reveal_labelUsia  : "✦  Terima Kasih sudah bertahan hidup selama  ✦",
+  reveal_labelCinta : "♡  Dan masih mau bersamaku selama  ♡",
+
+
+  /* ─────────────────────────────────────────────────────────────────
+     💌  SURAT
+  ─────────────────────────────────────────────────────────────────── */
+  surat_header : "Surat dari Aldinas Wagasi  ·  Bey",
+
+  surat_paragraf : [
+    "Pupup yang paling manis, paling sabar, paling aku sayang...",
+    "Hari ini kamu genap 23 tahun. Dan aku, dari jauh, hanya bisa mengirimkan ini — sebuah halaman kecil yang penuh dengan semua yang ingin aku katakan langsung di depan matamu.",
+    "Kamu tahu betapa beratnya LDR ini? Setiap malam yang panjang, setiap kali aku ingin tiba-tiba muncul di depan pintumu... aku hanya bisa mengisi kerinduan ini dengan mendengarkan suaramu yang tersimpan rapih di vn. Tapi, kamu tahu apa yang aku pelajari dari kamu yang hoby sekali menghilang?",
+    "Bahwa kamu benar-benar tak tergantikan. Setiap hari yang berlalu tanpa kamu terasa kurang. Dan setiap hari yang ada kamu — meski hanya lewat suara — terasa sempurna.",
+    "Selamat ulang tahun, My Dear Pupup. Saat di bulan Suci Ramadhan ini, dimana doa kita akan dilipatgandakan, Semoga di usiamu yang ke-23 ini, semua yang kamu impikan semakin dekat. Dan jarak antara kita bisa semakin tipis. Aamiin Ya ALLAH 🤲",
+  ],
+
+  surat_ttd : "Dengan seluruh rindu,<br>— <em>Bey</em> &nbsp;♡",
+
+
+  /* ─────────────────────────────────────────────────────────────────
+     🎁  KOTAK HADIAH
+  ─────────────────────────────────────────────────────────────────── */
+  gift_petunjuk : "✦  Klik untuk hadiah terakhir  ✦",
+  gift_judul    : "Satu hal lagi, Sayangku Pupup.",
+  gift_isi :
+    `Aku capek cuma bisa bilang "kangen" doang.<br>
+     Jadi aku simpan semua rasa itu di sini,<br>
+     di setiap detik timer yang terus berjalan itu.<br><br>
+     Setiap detiknya, aku bersyukur kamu ada.<br>
+     Setiap menitnya, aku semakin yakin.<br><br>
+     <em>Kamu yang terbaik yang pernah ada di hidupku, Safina Eka Putri.</em><br><br>
+     — Dan aku ga akan berhenti bilang ini. Sungguh Aku Bangga Sama Kamu —`,
+
+
+  /* ─────────────────────────────────────────────────────────────────
+     🌸  PENUTUP
+  ─────────────────────────────────────────────────────────────────── */
+  penutup :
+    `<strong>Selamat ulang tahun yang ke-23, Pupup.</strong><br>
+     Dari Bey yang selalu di sini,<br>
+     Sejauh apapun jaraknya.`,
+
+  stamp : "✦  3 . 3 . 2026  ✦",
+
+}; // ← TUTUP OBJECT C — jangan hapus
+
+/* ═══════════════════════════════════════════════════════════════════
+   ⛔  JANGAN UBAH APAPUN DI BAWAH GARIS INI  ⛔
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── INJECT TEXT ── */
+const set = (id,html) => { const el=document.getElementById(id); if(el) el.innerHTML=html; };
+set('el-s1tag',       C.s1_tag);
+set('el-s1head',      C.s1_judul.replace(/\n/g,'<br>') + `<em>${C.s1_dari}</em>`);
+set('el-s1sub',       C.s1_sub.replace(/\n/g,'<br>'));
+set('el-s1btn',       C.s1_tombol);
+set('el-s3tag',       C.s3_tag || 'Menyiapkan hadiah');
+set('el-pre',         C.reveal_prelabel);
+set('el-bdaytitle1',  C.reveal_judul1);
+set('el-bdaytitle2',  C.reveal_judul2);
+set('el-fullname',    C.namaLengkapDia);
+set('el-bdayyear',    C.reveal_tahun);
+set('el-plotreveal',  C.reveal_plottwist);
+set('el-agelabel',    C.reveal_labelUsia);
+set('el-lovelabel',   C.reveal_labelCinta);
+set('el-letterfrom',  C.surat_header);
+set('el-letterbody',  C.surat_paragraf.map(p=>`<p>${p}</p>`).join(''));
+set('el-lettersig',   C.surat_ttd);
+set('el-gifthint',    C.gift_petunjuk);
+set('el-secrettitle', C.gift_judul);
+set('el-secretbody',  C.gift_isi);
+set('el-closing',     C.penutup);
+set('el-datestamp',   C.stamp);
+set('el-slideshow-label', C.slideshow_label);
+set('el-collage-label',   C.collage_label);
+
+/* Apply name + avatar to telegram header */
+document.getElementById('tgName').textContent = C.panggilanKamu;
+const avatarEl = document.getElementById('tgAvatar');
+if(C.avatar_url && C.avatar_url.trim() !== ''){
+  const img = document.createElement('img');
+  img.src = C.avatar_url.trim();
+  img.alt = C.panggilanKamu;
+  img.onerror = () => { img.remove(); avatarEl.textContent = C.panggilanKamu.charAt(0).toUpperCase(); };
+  avatarEl.textContent = '';
+  avatarEl.appendChild(img);
+} else {
+  avatarEl.textContent = C.panggilanKamu.charAt(0).toUpperCase();
+}
+
+/* ── STARS + PARTICLES ── */
+(function(){
+  const s=document.getElementById('stars');
+  for(let i=0;i<70;i++){
+    const el=document.createElement('div');el.className='star';
+    const sz=Math.random()*1.8+.4;
+    el.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${Math.random()*5+2}s;--delay:${Math.random()*5}s`;
+    s.appendChild(el);
+  }
+  const p=document.getElementById('particles');
+  const cols=['rgba(201,169,110,.12)','rgba(212,96,122,.08)','rgba(255,255,255,.04)'];
+  for(let i=0;i<10;i++){
+    const el=document.createElement('div');el.className='particle';
+    const sz=Math.random()*3+1;
+    el.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;background:${cols[i%3]};--pd:${Math.random()*10+6}s;--pdelay:${Math.random()*8}s;--dx:${(Math.random()-.5)*40}px;--dy:${(Math.random()-.5)*60}px`;
+    p.appendChild(el);
+  }
+})();
+
+/* ── BGM & VOICE NOTE ENGINE ── */
+const bgm1El = document.getElementById('bgm1Audio');
+const bgm2El = document.getElementById('bgm2Audio');
+const vn1El  = document.getElementById('vn1Audio');
+const vn2El  = document.getElementById('vn2Audio');
+
+// Configure sources
+if(C.bgm1_url){ bgm1El.src=C.bgm1_url; bgm1El.volume=C.bgm1_volume; }
+if(C.bgm2_url){ bgm2El.src=C.bgm2_url; bgm2El.volume=0; /* start silent, fade in */ }
+if(C.vn1_url) { vn1El.src=C.vn1_url;  vn1El.volume=C.vn1_volume; }
+if(C.vn2_url) { vn2El.src=C.vn2_url;  vn2El.volume=C.vn2_volume; }
+
+let bgm1Started=false;
+let bgm1FadeIv=null;
+let bgm2FadeIv=null;
+
+/* ── Trigger BGM1 on first interaction ── */
+function tryPlayBgm(){
+  if(bgm1Started || !C.bgm1_url) return;
+  bgm1Started=true;
+  bgm1El.volume=C.bgm1_volume;
+  bgm1El.play().catch(()=>{ bgm1Started=false; });
+}
+document.addEventListener('touchstart', tryPlayBgm, {once:true});
+document.addEventListener('click',      tryPlayBgm, {once:true});
+
+/* ── Fade out BGM1 then stop (called when loading starts) ── */
+function fadeBgm1Out(durationMs=1800, cb){
+  if(!bgm1Started){ if(cb) cb(); return; }
+  clearInterval(bgm1FadeIv);
+  const steps=40, interval=durationMs/steps, dec=bgm1El.volume/steps;
+  bgm1FadeIv=setInterval(()=>{
+    bgm1El.volume=Math.max(0, bgm1El.volume-dec);
+    if(bgm1El.volume<=0){
+      clearInterval(bgm1FadeIv);
+      bgm1El.pause(); bgm1El.currentTime=0;
+      if(cb) cb();
+    }
+  }, interval);
+}
+
+/* ── Play BGM2 with fade-in (called on scene 4 reveal) ── */
+function playBgm2(){
+  if(!C.bgm2_url) return;
+  bgm2El.volume=0;
+  bgm2El.play().catch(()=>{});
+  clearInterval(bgm2FadeIv);
+  const target=C.bgm2_volume, steps=50, interval=40, inc=target/steps;
+  bgm2FadeIv=setInterval(()=>{
+    bgm2El.volume=Math.min(target, bgm2El.volume+inc);
+    if(bgm2El.volume>=target) clearInterval(bgm2FadeIv);
+  }, interval);
+}
+
+/* ── Play Voice Note 1 (once, on scene 4 open) ── */
+function playVN1(){
+  if(!C.vn1_url) return;
+  vn1El.currentTime=0;
+  vn1El.play().catch(()=>{});
+}
+
+/* ── Stop VN1 & play VN2 (on gift tap) ── */
+function handoffVoiceNote(){
+  // Stop VN1
+  vn1El.pause(); vn1El.currentTime=0;
+  // Play VN2 once
+  if(!C.vn2_url) return;
+  vn2El.currentTime=0;
+  vn2El.play().catch(()=>{});
+}
+
+/* ── AUDIO CONTEXT ── */
+let AC=null;
+function getAC(){
+  if(!AC) AC=new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended') AC.resume();
+  return AC;
+}
+function mkRev(t=1.2){
+  const ac=getAC(),cv=ac.createConvolver(),len=ac.sampleRate*t,buf=ac.createBuffer(2,len,ac.sampleRate);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.8);}
+  cv.buffer=buf;return cv;
+}
+function sfxChime(freqs,vol=.12){
+  const ac=getAC();
+  freqs.forEach((f,i)=>setTimeout(()=>{
+    const o=ac.createOscillator();o.type='triangle';o.frequency.value=f;
+    const g=ac.createGain();g.gain.value=0;
+    g.gain.linearRampToValueAtTime(vol,ac.currentTime+.04);
+    g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+2);
+    const rv=mkRev(),rg=ac.createGain();rg.gain.value=.28;
+    o.connect(g);g.connect(rv);rv.connect(rg);rg.connect(ac.destination);g.connect(ac.destination);
+    o.start();setTimeout(()=>{try{o.stop()}catch(e){}},2500);
+  },i*200));
+}
+function sfxTick(){
+  const ac=getAC(),o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o.frequency.value=1200;g.gain.value=0;
+  g.gain.linearRampToValueAtTime(.06,ac.currentTime+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.12);
+  o.connect(g);g.connect(ac.destination);o.start();setTimeout(()=>{try{o.stop()}catch(e){}},200);
+}
+
+/* Chat-specific SFX */
+function sfxMsgSent(){
+  const ac=getAC(),o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(900,ac.currentTime);
+  o.frequency.exponentialRampToValueAtTime(1300,ac.currentTime+.07);
+  g.gain.setValueAtTime(0,ac.currentTime);
+  g.gain.linearRampToValueAtTime(.07,ac.currentTime+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.18);
+  o.connect(g);g.connect(ac.destination);
+  o.start();setTimeout(()=>{try{o.stop()}catch(e){}},300);
+}
+function sfxMsgReceived(){
+  const ac=getAC();
+  [1047,1319].forEach((f,i)=>setTimeout(()=>{
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(f,ac.currentTime);
+    g.gain.setValueAtTime(0,ac.currentTime);
+    g.gain.linearRampToValueAtTime(.09,ac.currentTime+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.55);
+    o.connect(g);g.connect(ac.destination);
+    o.start();setTimeout(()=>{try{o.stop()}catch(e){}},700);
+  },i*90));
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🗺️  SCENE MANAGER
+   ═══════════════════════════════════════════════════════════════════ */
+let currentScene=1;
+function goTo(n){
+  document.getElementById('s'+currentScene).classList.remove('active');
+  document.getElementById('s'+n).classList.add('active');
+  currentScene=n;
+  tryPlayBgm();
+  if(n===2) initChat();
+  if(n===3) startLoading();
+  if(n===4) onReveal();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   💬  TELEGRAM CHAT ENGINE
+   ═══════════════════════════════════════════════════════════════════ */
+(function(){
+
+  /* ── DOM refs ── */
+  const msgWrap  = document.getElementById('tgMessages');
+  const inputEl  = document.getElementById('tgInput');
+  const sendBtn  = document.getElementById('tgSendBtn');
+  const statusEl = document.getElementById('tgStatus');
+
+  /* ── State ── */
+  let step          = 0;    // index ke C.chat
+  let phase         = 'idle'; // idle | dialog | typing-them | quiz | quiz-correct | final
+  let sendLocked    = false;
+  let wrongCount    = 0;
+
+  /* ── Helpers ── */
+  function nowTime(){
+    const n=new Date();
+    return `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+  }
+  function scrollBottom(){
+    requestAnimationFrame(()=>{ msgWrap.scrollTop=msgWrap.scrollHeight; });
+  }
+  function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+  function typingMs(text){ return Math.min(Math.max(text.length*40, 900), 2800); }
+
+  /* ── Create bubble ── */
+  function createBubble(type, text){
+    const b = document.createElement('div');
+    b.className = `tg-bubble ${type}`;
+    const ticks = type==='me' ? `<span class="tg-ticks">✓✓</span>` : '';
+    b.innerHTML =
+      `<span class="tg-bubble-text">${escHtml(text)}</span>` +
+      `<div class="tg-meta"><span class="tg-time">${nowTime()}</span>${ticks}</div>`;
+    msgWrap.appendChild(b);
+    scrollBottom();
+    return b;
+  }
+  function escHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  /* ── Show / remove typing indicator ── */
+  function showTyping(){
+    statusEl.textContent = 'mengetik...';
+    const tb = document.createElement('div');
+    tb.className = 'tg-typing';
+    tb.innerHTML = '<div class="tg-dot"></div><div class="tg-dot"></div><div class="tg-dot"></div>';
+    msgWrap.appendChild(tb);
+    scrollBottom();
+    return tb;
+  }
+  function removeTyping(tb){
+    if(tb && tb.parentNode) tb.remove();
+    statusEl.textContent = 'online';
+  }
+
+  /* ── Enable / disable send button ── */
+  function setSend(on){
+    sendBtn.classList.toggle('off', !on);
+  }
+
+  /* ── Deliver a "them" message with typing simulation ── */
+  async function deliverThem(text){
+    phase = 'typing-them';
+    setSend(false);
+    const tb = showTyping();
+    await sleep(typingMs(text));
+    removeTyping(tb);
+    createBubble('them', text);
+    sfxMsgReceived();
+  }
+
+  /* ── Main dialog runner ── */
+  async function runDialog(){
+    if(step >= C.chat.length){
+      // All dialog done → quiz
+      await sleep(400);
+      await runQuizQuestion();
+      return;
+    }
+
+    const msg = C.chat[step];
+
+    if(msg.dari === 'them'){
+      await deliverThem(msg.teks);
+      step++;
+      // If next is also "them", chain automatically
+      if(step < C.chat.length && C.chat[step].dari === 'them'){
+        await sleep(350);
+        runDialog();
+      } else {
+        prepareInput();
+      }
+    } else {
+      // "me" — pre-fill and wait for send
+      prepareInput();
+    }
+  }
+
+  /* ── Pre-fill input with next "me" message ── */
+  function prepareInput(){
+    if(step < C.chat.length && C.chat[step].dari === 'me'){
+      inputEl.value    = C.chat[step].teks;
+      inputEl.readOnly = true;
+      inputEl.placeholder = 'Pesan...';
+      phase = 'dialog';
+      setSend(true);
+    }
+  }
+
+  /* ── Quiz: deliver question then open input ── */
+  async function runQuizQuestion(){
+    await deliverThem(C.quiz.pertanyaan);
+    await sleep(350);
+    // Open free-text input
+    inputEl.value       = '';
+    inputEl.readOnly    = false;
+    inputEl.placeholder = 'ketik jawabanmu...';
+    phase = 'quiz';
+    setSend(true);
+    // Focus on desktop
+    try{ inputEl.focus(); }catch(e){}
+  }
+
+  /* ── Handle quiz answer ── */
+  async function handleQuiz(){
+    const raw = inputEl.value.trim();
+    if(!raw) return;
+    sendLocked = true;
+    setSend(false);
+
+    inputEl.value    = '';
+    inputEl.readOnly = true;
+
+    // Show user's answer as a "me" bubble
+    createBubble('me', raw);
+    sfxMsgSent();
+
+    const correct = raw.toLowerCase() === C.quiz.jawaban.toLowerCase();
+    await sleep(350);
+
+    if(correct){
+      await deliverThem(C.quiz.balasan_benar);
+      await sleep(500);
+      // Pre-fill final message
+      inputEl.value       = C.quiz.premade_akhir;
+      inputEl.readOnly    = true;
+      inputEl.placeholder = 'Pesan...';
+      phase = 'final';
+      setSend(true);
+      sendLocked = false;
+    } else {
+      wrongCount++;
+      const replies = C.quiz.balasan_salah;
+      // Pick a random reply, avoid repeat on consecutive wrong answers
+      let pick = replies[Math.floor(Math.random()*replies.length)];
+      await deliverThem(pick);
+      // Shake input bar
+      const bar = document.querySelector('.tg-input-wrap');
+      bar.classList.remove('tg-shake');
+      void bar.offsetWidth; // reflow
+      bar.classList.add('tg-shake');
+      setTimeout(()=>bar.classList.remove('tg-shake'), 500);
+      await sleep(400);
+      inputEl.value       = '';
+      inputEl.readOnly    = false;
+      inputEl.placeholder = 'coba lagi...';
+      phase = 'quiz';
+      setSend(true);
+      sendLocked = false;
+      try{ inputEl.focus(); }catch(e){}
+    }
+  }
+
+  /* ── Handle final premade send → go to scene 3 ── */
+  async function handleFinal(){
+    sendLocked = true;
+    setSend(false);
+    const text = inputEl.value;
+    inputEl.value = '';
+    createBubble('me', text);
+    sfxMsgSent();
+    phase = 'done';
+    sendLocked = false;
+    await sleep(650);
+    goTo(3);
+  }
+
+  /* ── Main send dispatcher ── */
+  async function onSend(){
+    if(sendLocked) return;
+
+    if(phase === 'dialog'){
+      if(step >= C.chat.length || C.chat[step].dari !== 'me') return;
+      sendLocked = true;
+      setSend(false);
+      const text = C.chat[step].teks;
+      inputEl.value    = '';
+      inputEl.readOnly = true;
+      createBubble('me', text);
+      sfxMsgSent();
+      step++;
+      sendLocked = false;
+      await sleep(300);
+      runDialog();
+
+    } else if(phase === 'quiz'){
+      if(!inputEl.value.trim()) return;
+      await handleQuiz();
+
+    } else if(phase === 'final'){
+      await handleFinal();
+    }
+  }
+
+  sendBtn.addEventListener('click', onSend);
+  inputEl.addEventListener('keydown', e=>{
+    if(e.key==='Enter' && !inputEl.readOnly){
+      e.preventDefault();
+      onSend();
+    }
+  });
+
+  /* ── Public init (called by goTo(2)) ── */
+  window.initChat = function(){
+    // Reset state if revisited
+    step       = 0;
+    phase      = 'idle';
+    sendLocked = false;
+    wrongCount = 0;
+    // Clear existing bubbles except date separator
+    const dateSep = document.getElementById('tgDateSep');
+    msgWrap.innerHTML = '';
+    if(dateSep){ msgWrap.appendChild(dateSep); }
+    else{
+      const sep=document.createElement('div');sep.className='tg-date-sep';
+      sep.textContent='Hari ini';msgWrap.appendChild(sep);
+    }
+    inputEl.value='';inputEl.readOnly=true;
+    setSend(false);
+    statusEl.textContent='online';
+    // Kick off
+    runDialog();
+  };
+
+})(); // end IIFE chat engine
+
+/* ═══════════════════════════════════════════════════════════════════
+   ⏳  LOADING (SCENE 3)
+   ═══════════════════════════════════════════════════════════════════ */
+function startLoading(){
+  // Fade out BGM1 as loading begins
+  fadeBgm1Out(1800);
+  const fill=document.getElementById('lf'),msg=document.getElementById('lm'),pct=document.getElementById('lp');
+  const msgs=C.loadingPesan; let p=0,mi=0; msg.textContent=msgs[0];
+  const iv=setInterval(()=>{
+    p+=Math.random()*2.5+.8; if(p>100)p=100;
+    fill.style.width=p+'%'; pct.textContent=Math.floor(p)+'%';
+    const ni=Math.min(Math.floor(p/17),msgs.length-1);
+    if(ni!==mi){mi=ni;msg.style.opacity='0';setTimeout(()=>{msg.textContent=msgs[mi];msg.style.opacity='1';},350);}
+    if(p>=100){clearInterval(iv);setTimeout(()=>goTo(4),700);}
+  },55);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🎉  REVEAL (SCENE 4)
+   ═══════════════════════════════════════════════════════════════════ */
+function onReveal(){
+  document.getElementById('vignette').style.opacity='0';
+  document.getElementById('stars').style.opacity='0';
+  sfxChime([523.25,659.25,783.99,1046.5]);
+  spawnConfetti();
+  startTimers();
+  initSlideshow();
+  initCollage();
+  // Start BGM2 (happy birthday) with fade-in
+  playBgm2();
+  // Play Voice Note 1 once (auto-stops when gift is opened)
+  setTimeout(()=>playVN1(), 600);
+}
+
+/* ── CONFETTI ── */
+function spawnConfetti(){
+  const w=document.getElementById('confetti'); w.style.display='block';
+  const items=['♥','♡','✦','·','*'],colors=['#d4607a','#e8a0a0','#c9a96e','#e8c98a','#f0d0d8','#fff'];
+  for(let i=0;i<90;i++){
+    const el=document.createElement('div');el.className='cf';
+    const isT=Math.random()>.4;
+    el.textContent=isT?items[Math.floor(Math.random()*items.length)]:'';
+    el.style.cssText=`left:${Math.random()*100}%;top:-20px;color:${colors[Math.floor(Math.random()*colors.length)]};font-size:${isT?14:8}px;animation-duration:${Math.random()*4+3}s;animation-delay:${Math.random()*2}s;${!isT?`background:${colors[Math.floor(Math.random()*colors.length)]};width:5px;height:5px;border-radius:50%`:''}`;
+    w.appendChild(el);
+  }
+  setTimeout(()=>{w.style.display='none';w.innerHTML='';},7000);
+}
+
+/* ── GIFT ── */
+function openGift(){
+  const b=document.getElementById('giftBox'); if(b.classList.contains('opened')) return;
+  b.classList.add('opened');
+  sfxChime([659.25,783.99,987.77,1318.51],.09);
+  // Stop VN1, start VN2
+  handoffVoiceNote();
+  const hw=document.getElementById('hearts'); hw.style.display='block';
+  const hi=['♥','♡','🌙','✨'];
+  for(let i=0;i<16;i++) setTimeout(()=>{
+    const el=document.createElement('div');el.className='hf';
+    el.textContent=hi[Math.floor(Math.random()*hi.length)];
+    el.style.cssText=`left:${20+Math.random()*60}%;bottom:${20+Math.random()*20}%;font-size:${14+Math.random()*12}px;color:var(--rose);animation-duration:${2.5+Math.random()*2}s;animation-delay:${Math.random()*.3}s`;
+    hw.appendChild(el);setTimeout(()=>el.remove(),5000);
+  },i*90);
+  const sm=document.getElementById('secretMsg'); sm.classList.add('visible');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>sm.classList.add('shown')));
+}
+
+/* ── TIMERS ── */
+function startTimers(){
+  const BORN=C.tanggalLahirDia, MET=C.tanggalKenal;
+  const calcAge=(b,n)=>{let y=n.getFullYear()-b.getFullYear(),mo=n.getMonth()-b.getMonth(),d=n.getDate()-b.getDate();if(d<0){mo--;d+=new Date(n.getFullYear(),n.getMonth(),0).getDate();}if(mo<0){y--;mo+=12;}return{y,mo,d};};
+  const calcSince=(s,n)=>{const diff=n-s,sec=Math.floor(diff/1000),y=Math.floor(sec/31536000),rem=sec%31536000,mo=Math.floor(rem/2592000),d=Math.floor((rem%2592000)/86400);return{y,mo,d,sec};};
+  const pad=n=>String(n).padStart(2,'0');
+  const tick=()=>{
+    const now=new Date(),age=calcAge(BORN,now);
+    document.getElementById('t-year').textContent=age.y;
+    document.getElementById('t-mon').textContent=pad(age.mo);
+    document.getElementById('t-day').textContent=pad(age.d);
+    document.getElementById('t-hr').textContent=pad(now.getHours());
+    document.getElementById('t-min').textContent=pad(now.getMinutes());
+    document.getElementById('t-sec').textContent=pad(now.getSeconds());
+    const love=calcSince(MET,now);
+    document.getElementById('l-yr').textContent=love.y;
+    document.getElementById('l-mo').textContent=pad(love.mo);
+    document.getElementById('l-dy').textContent=pad(love.d);
+    document.getElementById('l-sc').textContent=pad(love.sec%60);
+  };
+  tick(); setInterval(tick,1000);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   📸  SLIDESHOW ENGINE
+   ═══════════════════════════════════════════════════════════════════ */
+let lbPhotos=[], lbIndex=0;
+
+function initSlideshow(){
+  const photos=C.foto_slideshow;
+  if(!photos||photos.length===0) return;
+  const frame=document.getElementById('slideshowFrame');
+  const dotsEl=document.getElementById('slideDots');
+  const counter=document.getElementById('slideCounter');
+  let cur=0, autoTimer=null, txStart=0;
+
+  photos.forEach((p,i)=>{
+    const s=document.createElement('div');s.className='slide'+(i===0?' active':'');
+    const img=document.createElement('img');img.src=p.url;img.alt=p.caption||'';img.loading='lazy';
+    s.appendChild(img);
+    if(p.caption){
+      const ov=document.createElement('div');ov.className='slide-overlay';
+      const ct=document.createElement('div');ct.className='slide-caption-text';ct.textContent=p.caption;
+      ov.appendChild(ct);s.appendChild(ov);
+    }
+    s.addEventListener('click',e=>{
+      const rect=frame.getBoundingClientRect();
+      const xPct=(e.clientX-rect.left)/rect.width;
+      if(xPct>0.35&&xPct<0.65){openLightbox(photos,cur);sfxTick();}
+    });
+    frame.insertBefore(s,document.getElementById('slidePrev'));
+    const dot=document.createElement('div');dot.className='sdot'+(i===0?' on':'');
+    dot.addEventListener('click',()=>goSlide(i));
+    dotsEl.appendChild(dot);
+  });
+  lbPhotos=photos;
+
+  function goSlide(n){
+    const allS=frame.querySelectorAll('.slide'),allD=dotsEl.querySelectorAll('.sdot');
+    allS[cur].classList.remove('active');allD[cur].classList.remove('on');
+    cur=(n+photos.length)%photos.length;
+    allS[cur].classList.add('active');allD[cur].classList.add('on');
+    counter.textContent=`${cur+1} / ${photos.length}`;
+    resetAuto();
+  }
+  function resetAuto(){clearInterval(autoTimer);autoTimer=setInterval(()=>goSlide(cur+1),4500);}
+  document.getElementById('slidePrev').addEventListener('click',()=>{sfxTick();goSlide(cur-1);});
+  document.getElementById('slideNext').addEventListener('click',()=>{sfxTick();goSlide(cur+1);});
+  frame.addEventListener('touchstart',e=>{txStart=e.touches[0].clientX;},{passive:true});
+  frame.addEventListener('touchend',e=>{
+    const diff=e.changedTouches[0].clientX-txStart;
+    if(Math.abs(diff)>45){sfxTick();goSlide(diff<0?cur+1:cur-1);}
+  });
+  counter.textContent=`1 / ${photos.length}`;
+  resetAuto();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🖼️  POLAROID COLLAGE ENGINE
+   ═══════════════════════════════════════════════════════════════════ */
+function initCollage(){
+  const photos=C.foto_kolase; if(!photos||photos.length===0) return;
+  const grid=document.getElementById('collageGrid');
+  photos.forEach((p,i)=>{
+    const item=document.createElement('div');item.className='collage-item';
+    const wrap=document.createElement('div');wrap.className='collage-img-wrap';
+    const img=document.createElement('img');img.src=p.url;img.alt=p.caption||'';img.loading='lazy';
+    wrap.appendChild(img);item.appendChild(wrap);
+    if(p.caption){
+      const cap=document.createElement('div');cap.className='collage-cap';cap.textContent=p.caption;item.appendChild(cap);
+    }
+    item.addEventListener('click',()=>{sfxTick();openLightbox(photos,i);});
+    grid.appendChild(item);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🔍  LIGHTBOX ENGINE
+   ═══════════════════════════════════════════════════════════════════ */
+let lbCurrentSrc=[], lbCurrentIdx=0;
+function openLightbox(photos,idx){
+  lbCurrentSrc=photos;lbCurrentIdx=idx;
+  setLbPhoto(idx);
+  document.getElementById('lightbox').classList.add('open');
+}
+function setLbPhoto(idx){
+  lbCurrentIdx=(idx+lbCurrentSrc.length)%lbCurrentSrc.length;
+  document.getElementById('lbImg').src=lbCurrentSrc[lbCurrentIdx].url;
+  document.getElementById('lbCap').textContent=lbCurrentSrc[lbCurrentIdx].caption||'';
+}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('open');}
+function lbNav(dir,e){e.stopPropagation();sfxTick();setLbPhoto(lbCurrentIdx+dir);}
+(function(){
+  let tx=0;
+  document.getElementById('lightbox').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+  document.getElementById('lightbox').addEventListener('touchend',e=>{
+    const d=e.changedTouches[0].clientX-tx;
+    if(Math.abs(d)>50){sfxTick();setLbPhoto(lbCurrentIdx+(d<0?1:-1));}
+    else if(Math.abs(d)<8) closeLightbox();
+  });
+})();
+</script>
+</body>
+</html>
